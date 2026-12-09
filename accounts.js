@@ -193,7 +193,9 @@ function create(opts) {
   const mailer = opts.mailer !== undefined ? opts.mailer : makeMailer(env);
   const L = Object.assign({}, LIMITS, opts.limits);
   const trustProxy = opts.trustProxy !== undefined ? opts.trustProxy : env.TRUST_PROXY === '1';
-  const allowImport = env.ALLOW_SAVE_IMPORT !== '0';
+  // Importar o save do navegador para uma conta nova fica DESLIGADO por padrão: o save do navegador pode ser editado
+  // (armas míticas forjadas iriam para a conta e para o PvP/ranking). Para ligar de novo: ALLOW_SAVE_IMPORT=1.
+  const allowImport = env.ALLOW_SAVE_IMPORT === '1';
   const cache = new Map(), dirty = new Set(), inflight = new Map(), hits = new Map();
   const readyP = store.init().catch((e) => { console.error('Contas: não consegui abrir o armazenamento (' + store.kind + '):', e.message); throw e; });
   readyP.catch(() => {});
