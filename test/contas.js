@@ -146,6 +146,16 @@ async function limitsAndNoMail() {
   srv.close(); await acc.close();
 }
 
+async function importDefault() {
+  console.log('Contas (importação do save do navegador)');
+  const off = create({ store: new FileStore(path.join(TMP, 'imp0')), mailer: null, env: {} });
+  ok(off.allowImport === false, 'por padrão a conta nova NÃO importa o save do navegador (ele pode ser editado)');
+  await off.close();
+  const on = create({ store: new FileStore(path.join(TMP, 'imp1')), mailer: null, env: { ALLOW_SAVE_IMPORT: '1' } });
+  ok(on.allowImport === true, 'com ALLOW_SAVE_IMPORT=1 a importação volta a valer');
+  await on.close();
+}
+
 // ---- integração com o jogo (server.js de verdade) ----
 function client(port) {
   const ws = new WebSocket('ws://127.0.0.1:' + port);
@@ -159,6 +169,7 @@ function client(port) {
 }
 async function game() {
   console.log('Contas no jogo');
+  process.env.ALLOW_SAVE_IMPORT = '1'; // estes testes conferem a importação, que só vale com a opção ligada
   const S = require('../server');
   await sleep(300);
   const acc = S.getAccounts();
@@ -236,6 +247,7 @@ async function main() {
       async (s) => s);
   } catch (e) { pgOk = false; console.log('  FALHA suíte do Postgres:', e && e.stack || e); fails++; }
   await limitsAndNoMail();
+  await importDefault();
   await game();
   console.log('\n' + oks + ' ok, ' + fails + ' falhas');
   fs.rmSync(TMP, { recursive: true, force: true });

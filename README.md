@@ -155,7 +155,7 @@ Como funciona a conta:
 
 - E-mail e senha (8 a 128 caracteres). A senha é guardada com scrypt, nunca em texto. O login dura 90 dias e renova quando a pessoa volta. A tela inicial guarda só um código de login (`slimeio_token`), não a senha.
 - Com e-mail configurado (veja abaixo), a conta nova recebe um **código de 6 dígitos** (vale 15 minutos, 5 tentativas) para confirmar o e-mail. O mesmo código serve para **recuperar a senha** ("Esqueci a senha"). A conta não confirmada pode jogar, mas quem criar outra conta com o mesmo e-mail antes da confirmação toma o lugar dela.
-- Na primeira vez que uma conta nova entra no jogo, ela **importa o progresso que estava no navegador** (uma vez só, e depois de validar o formato). Isso deixa o jogador começar de onde parou, mas também significa que um save editado entra na conta. Para um jogo competitivo de verdade, defina `ALLOW_SAVE_IMPORT=0`: aí a conta sempre começa do zero.
+- Por padrão, a conta nova **começa do zero**: o progresso que estava no navegador não vai para a conta, porque o save do navegador pode ser editado (armas míticas forjadas iriam para o PvP e para os rankings com prêmio). Para deixar a conta nova importar o progresso do navegador (uma vez só, depois de validar o formato), defina `ALLOW_SAVE_IMPORT=1`.
 - Uma conta só joga em um lugar por vez: entrar em outro aparelho desconecta o primeiro (com aviso). **Excluir conta** (na janela da conta, pede a senha) apaga a conta e o progresso e desconecta quem estiver jogando.
 - Há limite de tentativas por e-mail e por endereço (cadastro, login, códigos, recuperação).
 - Sem o servidor de contas (por exemplo na versão de teste, que roda dentro de uma página), os botões de conta nem aparecem.
@@ -170,7 +170,7 @@ Variáveis de ambiente (todas opcionais para testar localmente):
 | `SMTP_URL` | Envia pelo SMTP, por exemplo `smtp://usuario:senha@servidor:2525`. Se tiver `@` no usuário, escreva `%40`. |
 | `MAIL_FROM` | Remetente, por exemplo `SlimeRPG <contato@seudominio.com>`. |
 | `TRUST_PROXY` | `1` quando o jogo roda atrás de um proxy (Render, Railway), para o limite de tentativas olhar o IP certo. O `render.yaml` já define. |
-| `ALLOW_SAVE_IMPORT` | `0` impede levar o save do navegador para a conta. |
+| `ALLOW_SAVE_IMPORT` | `1` deixa a conta nova levar o save do navegador (padrão: desligado, a conta começa do zero). |
 | `DATA_DIR` | Pasta do arquivo de contas quando não há `DATABASE_URL`. |
 
 Sem `RESEND_API_KEY` nem `SMTP_URL` o jogo **não confirma o e-mail** e a recuperação de senha fica desligada: qualquer pessoa consegue criar uma conta com qualquer e-mail, e quem esquecer a senha perde a conta. Serve para testar, não para abrir ao público.
